@@ -6,7 +6,7 @@ A collection of custom Pine Script indicators for TradingView. Each indicator li
 
 | Name | Description |
 |---|---|
-| [Multi-Anchored VWAP](./indicators/anchored-vwap/) | Daily High/Low VWAP pair anchored to a configurable time-of-day, plus 5 configurable extra anchored VWAPs (recurring or one-shot), each with optional std-dev bands. |
+| [Multi-Anchored VWAP](./indicators/anchored-vwap/) | Daily High/Low VWAP pair anchored to a configurable time-of-day, a 09:30 ET RTH open line, plus 5 configurable extra anchored VWAPs (recurring or one-shot), each with optional std-dev bands. [ATAS port](./atas/anchored-vwap/) available. |
 
 ## How to use any indicator in this repo
 
@@ -20,10 +20,14 @@ A collection of custom Pine Script indicators for TradingView. Each indicator li
 ```
 tradingview-indicators/
 ├── README.md                          # this file
-└── indicators/
+├── indicators/
+│   └── <indicator-name>/
+│       ├── <indicator-name>.pine      # Pine Script source
+│       └── README.md                  # community-ready docs
+└── atas/
     └── <indicator-name>/
-        ├── <indicator-name>.pine      # Pine Script source
-        └── README.md                  # community-ready docs
+        ├── <ClassName>.cs             # ATAS / ATAS X C# port (compile to DLL)
+        └── README.md                  # install + config for ATAS
 ```
 
 ## Conventions

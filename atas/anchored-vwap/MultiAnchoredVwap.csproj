@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Builds MultiAnchoredVwap.dll for ATAS X (macOS or Windows).
+
+      dotnet build -c Release
+
+    Then in ATAS X: Indicators window -> "Add custom indicator" -> pick
+    bin/Release/net10.0/MultiAnchoredVwap.dll
+
+    Or build and copy straight into the ATAS X indicators folder:
+
+      dotnet build -c Release -p:Deploy=true
+
+    AtasDir defaults to the macOS app bundle. On Windows pass the folder that
+    contains ATAS.Indicators.dll, e.g.
+      dotnet build -c Release -p:AtasDir="C:\Program Files\ATAS X"
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>MultiAnchoredVwap</AssemblyName>
+    <RootNamespace>PHuynh.Indicators</RootNamespace>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AtasDir Condition="'$(AtasDir)' == ''">/Applications/ATAS X.app/Contents/MonoBundle</AtasDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="ATAS.Indicators"><HintPath>$(AtasDir)/ATAS.Indicators.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="ATAS.DataFeedsCore"><HintPath>$(AtasDir)/ATAS.DataFeedsCore.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="OFT.Attributes"><HintPath>$(AtasDir)/OFT.Attributes.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="OFT.Core"><HintPath>$(AtasDir)/OFT.Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="OFT.Localization"><HintPath>$(AtasDir)/OFT.Localization.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="OFT.Rendering"><HintPath>$(AtasDir)/OFT.Rendering.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Utils.Common"><HintPath>$(AtasDir)/Utils.Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="System.Drawing.Common"><HintPath>$(AtasDir)/System.Drawing.Common.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <!-- Optional: copy the built DLL into the ATAS X indicators folder (it hot-reloads). -->
+  <Target Name="DeployToAtas" AfterTargets="Build" Condition="'$(Deploy)' == 'true'">
+    <PropertyGroup>
+      <AtasIndicatorsDir Condition="'$(OS)' == 'Windows_NT'">$(AppData)\ATAS X\Indicators</AtasIndicatorsDir>
+      <AtasIndicatorsDir Condition="'$(OS)' != 'Windows_NT'">$(HOME)/Library/Application Support/ATAS/Indicators</AtasIndicatorsDir>
+    </PropertyGroup>
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(AtasIndicatorsDir)" />
+    <Message Importance="high" Text="Deployed $(TargetFileName) -> $(AtasIndicatorsDir)" />
+  </Target>
+
+</Project>

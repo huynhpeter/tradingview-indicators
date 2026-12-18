@@ -6,6 +6,9 @@
 // are anchored — one from the anchor bar's HIGH, one from its LOW. Both reset
 // each day at the same time.
 //
+// RTH Open Line: blue line at the 09:30 ET opening price. Past days span the
+// session window only; the current day extends to the right edge.
+//
 // Plus 5 extra slots. Each can be:
 //   - Recurring: re-anchors daily at a chosen time-of-day, or
 //   - One-shot:  anchors once at a chosen date/time, runs forward indefinitely.
@@ -62,6 +65,50 @@ plot(p_show and p_show_bands ? ph_up : na, "Primary High +Band", color = color.n
 plot(p_show and p_show_bands ? ph_dn : na, "Primary High -Band", color = color.new(p_high_color, 55))
 plot(p_show and p_show_bands ? pl_up : na, "Primary Low +Band",  color = color.new(p_low_color, 55))
 plot(p_show and p_show_bands ? pl_dn : na, "Primary Low -Band",  color = color.new(p_low_color, 55))
+
+// -----------------------------------------------------------------------------
+// RTH Open Line (default 09:30 ET opening price)
+// -----------------------------------------------------------------------------
+// On the first bar of the session window, draw a horizontal line at that bar's
+// OPEN. Past days: the line spans the session window only (e.g. 09:30–16:00).
+// Current (most recent) day: the line extends to the far right of the chart.
+// When the next day's open fires, the previous line stops extending.
+// -----------------------------------------------------------------------------
+g_open = "RTH Open Line"
+o_show       = input.bool(true, "Show open line", group = g_open)
+o_session    = input.session("0930-1600", "Session window", group = g_open, tooltip = "Line starts at the OPEN of the first bar in this window. Past days' lines end at the last bar of the window; today's line extends to the right edge.")
+o_tz         = input.string("America/New_York", "Timezone", group = g_open, options = ["America/New_York", "America/Chicago", "America/Los_Angeles", "Europe/London", "Europe/Berlin", "Asia/Tokyo", "Asia/Hong_Kong", "Australia/Sydney", "UTC"])
+o_color      = input.color(color.new(#2962ff, 0), "Color", group = g_open)
+o_width      = input.int(2, "Line width", minval = 1, maxval = 4, group = g_open)
+o_style_str  = input.string("Solid", "Line style", options = ["Solid", "Dashed", "Dotted"], group = g_open)
+o_show_label = input.bool(true, "Show price label (current day)", group = g_open)
+
+o_style = o_style_str == "Dashed" ? line.style_dashed : o_style_str == "Dotted" ? line.style_dotted : line.style_solid
+
+var line  o_line  = na
+var label o_label = na
+var float o_price = na
+
+o_in_session = not na(time(timeframe.period, o_session, o_tz))
+o_start      = f_session_start(o_session, o_tz)
+
+if o_show and o_start
+    // Freeze the previous day's line so only the current day extends right.
+    if not na(o_line)
+        line.set_extend(o_line, extend.none)
+    o_price := open
+    o_line  := line.new(bar_index, o_price, bar_index, o_price, xloc = xloc.bar_index, extend = extend.right, color = o_color, style = o_style, width = o_width)
+
+// Grow the line through the session window (this is where past days end).
+if o_show and o_in_session and not na(o_line)
+    line.set_x2(o_line, bar_index)
+
+// One label for the current day's open, kept just right of the last bar.
+if o_show and o_show_label and not na(o_price) and barstate.islast
+    if na(o_label)
+        o_label := label.new(bar_index + 3, o_price, "", style = label.style_label_left, color = color.new(o_color, 0), textcolor = color.white, size = size.small)
+    label.set_xy(o_label, bar_index + 3, o_price)
+    label.set_text(o_label, "RTH Open " + str.tostring(o_price, format.mintick))
 
 // -----------------------------------------------------------------------------
 // Inputs — Extra Anchored VWAPs (5 slots)

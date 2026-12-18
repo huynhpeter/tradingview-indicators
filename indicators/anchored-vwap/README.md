@@ -11,6 +11,13 @@ A flexible anchored VWAP indicator for TradingView. Plots a daily High/Low VWAP 
 - Both reset every day at the same time.
 - Each gets its own color and optional standard deviation bands sharing the same multiplier.
 
+### RTH Open Line (09:30 ET opening price)
+- Blue horizontal line at the **open of the first bar of the session window** (default `0930-1600` ET).
+- **Past days:** the line spans only that day's session window (09:30 → 16:00).
+- **Current day:** the line extends to the far right edge of the chart, with an optional price label.
+- When the next day's 09:30 bar prints, the previous line stops extending and a new one starts.
+- Configurable color, width, style (solid/dashed/dotted).
+
 ### 5 extra anchored VWAPs
 - Each slot independently toggleable.
 - Two modes per slot:
@@ -45,6 +52,11 @@ All settings are exposed in the indicator's settings dialog, grouped by anchor:
 | Primary | Std-dev multiplier | `1.0` | |
 | Primary | High-anchored color | red | |
 | Primary | Low-anchored color | green | |
+| RTH Open Line | Show open line | on | |
+| RTH Open Line | Session window | `0930-1600` | Line starts at the OPEN of the first bar in the window; past days end at the window's last bar |
+| RTH Open Line | Timezone | `America/New_York` | |
+| RTH Open Line | Color / width / style | blue / 2 / Solid | |
+| RTH Open Line | Show price label (current day) | on | |
 | Extra 1–5 | Enabled | off | |
 | Extra 1–5 | Mode | Recurring (slots 1–3) / One-shot (slots 4–5) | |
 | Extra 1–5 | Recurring time window | varies | Used when mode = Recurring |
@@ -75,6 +87,7 @@ Recommendation: use a 1-minute window matching the bar interval, e.g. `0600-0601
 - **Anchor bar contribution.** The primary pair seeds the VWAP with `high` (resp. `low`) on the anchor bar. From the next bar onward, both VWAPs use the configured source. This makes both lines originate exactly at the anchor bar's high and low.
 - **Std-dev bands** are computed via Pine's built-in `ta.vwap()` band output — sample standard deviation of source values weighted by volume.
 - **Repaint behavior.** Anchored VWAPs do not repaint historical values once an anchor has fired. The current (real-time) bar updates with each tick until close, as expected.
+- **Open line history.** Drawn with Pine `line` objects (max 500), so roughly the last 500 days of open lines are kept. Use a chart interval ≤ 30m so a bar actually opens at 09:30.
 - **One-shot mode.** If the configured one-shot timestamp is before the available history, the anchor will fire on the earliest available bar.
 
 ## Publishing to the TradingView community
@@ -85,7 +98,7 @@ When publishing this script:
 - Mark as **Open-source**.
 - Recommended description (copy-paste-ready):
 
-> Multi-Anchored VWAP plots a daily High/Low VWAP pair anchored to a configurable time-of-day (default 06:00 ET), plus up to 5 additional VWAPs you can anchor either recurringly (time-of-day) or once (specific date/time). Each VWAP supports optional standard deviation bands. Useful for tracking institutional volume-weighted reference levels across sessions, events (earnings, FOMC), and pivots.
+> Multi-Anchored VWAP plots a daily High/Low VWAP pair anchored to a configurable time-of-day (default 06:00 ET), a 09:30 ET RTH opening-price line (extends right on the current day), plus up to 5 additional VWAPs you can anchor either recurringly (time-of-day) or once (specific date/time). Each VWAP supports optional standard deviation bands. Useful for tracking institutional volume-weighted reference levels across sessions, events (earnings, FOMC), and pivots.
 >
 > Primary anchor: at the anchor bar each day, two VWAPs are seeded — one from the bar's high, one from its low — and both run forward until the next day's anchor.
 >
@@ -97,3 +110,5 @@ When publishing this script:
 ## Source
 
 [`anchored-vwap.pine`](./anchored-vwap.pine)
+
+An ATAS / ATAS X C# port lives in [`atas/anchored-vwap/`](../../atas/anchored-vwap/).
